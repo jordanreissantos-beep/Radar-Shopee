@@ -1,0 +1,28 @@
+name: Radar Moda Shopee - Coletor Diario
+
+on:
+  schedule:
+    # 06:00 BRT = 09:00 UTC | 13:00 BRT = 16:00 UTC
+    - cron: '0 9,16 * * *'
+  workflow_dispatch:
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install google-genai firebase-admin
+
+      - name: Executar coletor
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python coletor.py
