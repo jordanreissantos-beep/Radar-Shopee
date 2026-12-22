@@ -1,21 +1,24 @@
 {
-"name": "Radar Moda Shopee",
-"short_name": "Radar Shopee",
-"description": "Radar de tendências de moda feminina para afiliados da Shopee",
+"name": "Radar Moda — Shopee & TikTok Shop",
+"short_name": "Radar Moda",
+"description": "Olha na Shopee · Make Your Day no TikTok Shop. Curadoria diária e roteiros de 15s.",
 "start_url": "./index.html",
+"scope": "./",
 "display": "standalone",
 "background_color": "#F8F6F4",
 "theme_color": "#EE4D2D",
 "orientation": "portrait",
+"lang": "pt-BR",
+"categories": ["shopping", "lifestyle"],
 "icons": [
 {
-"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23EE4D2D'/%3E%3Ccircle cx='96' cy='96' r='56' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-opacity='0.35'/%3E%3Ccircle cx='96' cy='96' r='34' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-opacity='0.7'/%3E%3Ccircle cx='96' cy='96' r='14' fill='%23FFFFFF'/%3E%3C/svg%3E",
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='sh' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF6A3D'/%3E%3Cstop offset='100%25' stop-color='%23EE4D2D'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23sh)'/%3E%3Cpath d='M68 64a28 28 0 0 1 56 0' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round'/%3E%3Crect x='36' y='64' width='120' height='98' rx='18' fill='%23FFFFFF'/%3E%3Cpath d='M113 91c-3-5-9-8-16-8-9 0-16 5-16 12 0 7 6 10 16 12 11 2 18 6 18 15 0 9-8 15-19 15-8 0-15-3-19-9' fill='none' stroke='%23EE4D2D' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='152' cy='152' r='34' fill='%2312141D' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M154 134v23a9 9 0 1 1-6-8.5V134h14a10 10 0 0 0 9 8' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E",
 "sizes": "192x192",
 "type": "image/svg+xml",
 "purpose": "any maskable"
 },
 {
-"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23EE4D2D'/%3E%3Ccircle cx='256' cy='256' r='150' fill='none' stroke='%23FFFFFF' stroke-width='26' stroke-opacity='0.35'/%3E%3Ccircle cx='256' cy='256' r='92' fill='none' stroke='%23FFFFFF' stroke-width='26' stroke-opacity='0.7'/%3E%3Ccircle cx='256' cy='256' r='36' fill='%23FFFFFF'/%3E%3C/svg%3E",
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='sh' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF6A3D'/%3E%3Cstop offset='100%25' stop-color='%23EE4D2D'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='118' fill='url(%23sh)'/%3E%3Cpath d='M181 170a75 75 0 0 1 150 0' fill='none' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3Crect x='96' y='170' width='320' height='260' rx='48' fill='%23FFFFFF'/%3E%3Cpath d='M301 242c-8-13-24-21-43-21-24 0-43 13-43 32 0 19 16 27 43 32 29 5 48 16 48 40 0 24-21 40-51 40-21 0-40-8-51-24' fill='none' stroke='%23EE4D2D' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='405' cy='405' r='90' fill='%2312141D' stroke='%23FFFFFF' stroke-width='14'/%3E%3Cpath d='M410 357v61a24 24 0 1 1-16-22.6V357h37a26 26 0 0 0 24 21' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E",
 "sizes": "512x512",
 "type": "image/svg+xml",
 "purpose": "any maskable"
