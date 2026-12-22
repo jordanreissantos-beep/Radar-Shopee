@@ -44,7 +44,7 @@ def buscar_mercadolivre_moda():
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=15) as resp:
                 dados = json.loads(resp.read().decode("utf-8"))
-                for entry in dados[:25]:
+                for entry in dados[:35]:
                     if "keyword" in entry:
                         termos.append(entry["keyword"])
         except Exception as e:
@@ -61,12 +61,18 @@ Abaixo estão os termos em alta agora no Brasil ({data_str} - lote da {periodo} 
 Google Trends BR: {trends_google}
 Mercado Livre Moda: {trends_ml}
 
-Selecione e traduza para oportunidades reais de moda feminina na Shopee (entre 8 e 15 itens, priorizando o que converte melhor entre R$ 49 e R$ 120 e fugindo de notícias/famosos).
+Selecione e traduza para oportunidades reais de moda feminina na Shopee (exatamente 16 itens bem variados entre as 4 categorias, priorizando o que converte melhor entre R$ 49 e R$ 120 e fugindo de notícias/famosos).
+
+ESTRATÉGIA EM PARALELO (OBRIGATÓRIO):
+- 8 itens "em alta" (peças de giro rápido com grande procura, concorrencia = "media" ou "alta").
+- 8 itens "micro-tendências / cauda longa" (peças específicas por tecido, detalhe, recorte ou nicho — ex.: linho, crepe duna, tricô modal, plus size elegante, moda evangélica moderna — evitando termos genéricos batidos, com concorrencia = "baixa").
+
 Retorne EXCLUSIVAMENTE um JSON válido (sem markdown) no formato de lista de objetos:
 [
   {{
     "id": "identificador-curto-unico",
     "titulo": "Nome comercial da peça (ex: Conjunto Alfaiataria Colete e Short)",
+    "termo_busca_shopee": "Palavras-chave curtas e diretas para achar essa peça na busca da Shopee (ex: conjunto alfaiataria colete short feminino)",
     "categoria": "Looks & Conjuntos" | "Vestidos" | "Fitness & Íntima" | "Bolsas & Calçados",
     "periodo": "{periodo}",
     "atualizado_em": "{data_str} {hora_label}",
@@ -76,6 +82,7 @@ Retorne EXCLUSIVAMENTE um JSON válido (sem markdown) no formato de lista de obj
     "score_procura": 94,
     "crescimento_24h": "+185%",
     "selo": "Alta Conversão" | "Comissão Extra" | "Desejo Imediato",
+    "concorrencia": "baixa" | "media" | "alta",
     "gancho_video": "Frase exata para os 0-3s do Shopee Vídeo quebrando objeção",
     "prova_visual": "O que mostrar entre 3-10s (tecido, forro, estica, caimento)",
     "chamada_video": "Chamada direta para clique na sacolinha nos 10-15s",
@@ -107,6 +114,18 @@ def salvar_firestore(itens):
         batch.set(ref, item, merge=True)
     batch.commit()
     print(f"{len(itens)} itens salvos no Firestore ({data_str} - {periodo}).")
+
+    # Limpeza automática: remove tendências com mais de 14 dias
+    data_limite = (agora - timedelta(days=14)).strftime("%Y-%m-%d")
+    antigos = db.collection("tendencias").where("data", "<", data_limite).stream()
+    removidos = 0
+    del_batch = db.batch()
+    for doc in antigos:
+        del_batch.delete(doc.reference)
+        removidos += 1
+    if removidos > 0:
+        del_batch.commit()
+        print(f"{removidos} tendências antigas (antes de {data_limite}) removidas.")
 
 
 if __name__ == "__main__":
