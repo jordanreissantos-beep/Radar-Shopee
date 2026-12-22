@@ -996,8 +996,12 @@
         }
 
         function buildTikTokSearchUrl(item) {
-          var q = encodeURIComponent((item.termoBusca || item.titulo || 'moda feminina') + ' achadinho');
-          return 'https://www.tiktok.com/search?q=' + q;
+          var q = encodeURIComponent((item.termoBusca || item.titulo || 'moda feminina') + ' tiktok shop');
+          return 'https://www.tiktok.com/search/video?q=' + q;
+        }
+
+        function buildTikTokSearchTerm(item) {
+          return (item.termoBusca || item.titulo || 'moda feminina') + ' tiktok shop';
         }
 
         function buildTikTokCaption(item) {
@@ -1250,7 +1254,7 @@
                     '<div class="card-actions" style="grid-template-columns:1fr 1fr 0.85fr;margin-top:8px;">' +
                       '<a href="' + shopeeUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-shopee" style="font-size:10.5px;padding:9px 6px;">🔍 Mais vendidos</a>' +
                       '<a href="' + shopeeRecentUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-soft" style="font-size:10.5px;padding:9px 6px;">🆕 Recentes</a>' +
-                      '<a href="' + tiktokUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-tiktok" style="font-size:10.5px;padding:9px 6px;">🎵 TikTok</a>' +
+                      '<a href="' + tiktokUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-tiktok" style="font-size:10.5px;padding:9px 6px;" data-action="copy-tiktok-query" data-id="' + item.id + '">🎵 TikTok</a>' +
                     '</div>' +
                   '</article>'
                 );
@@ -1329,7 +1333,7 @@
               '<div class="card-actions" style="grid-template-columns:1fr 1fr 0.85fr;margin-top:10px;">' +
                 '<a href="' + shopeeUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-shopee" style="font-size:10.5px;padding:9px 6px;">🔍 Mais vendidos</a>' +
                 '<a href="' + shopeeRecentUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-soft" style="font-size:10.5px;padding:9px 6px;">🆕 Recentes</a>' +
-                '<a href="' + tiktokUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-tiktok" style="font-size:10.5px;padding:9px 6px;">🎵 TikTok</a>' +
+                '<a href="' + tiktokUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-tiktok" style="font-size:10.5px;padding:9px 6px;" data-action="copy-tiktok-query" data-id="' + item.id + '">🎵 TikTok</a>' +
               '</div>' +
             '</div>' +
 
@@ -1660,6 +1664,9 @@
           } else if (action === 'copy-tiktok-caption' && id) {
             var itemTT = ITEMS.find(function (x) { return x.id === id; });
             if (itemTT) copyText(buildTikTokCaption(itemTT), 'Legenda + hashtags copiadas!');
+          } else if (action === 'copy-tiktok-query' && id) {
+            var itemQ = ITEMS.find(function (x) { return x.id === id; });
+            if (itemQ) copyText(buildTikTokSearchTerm(itemQ), 'Busca copiada p/ colar no TikTok!');
           } else if (action === 'roteiro-plat') {
             state.roteiroPlataforma = val;
             saveState();
