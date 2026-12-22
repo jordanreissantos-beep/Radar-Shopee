@@ -997,15 +997,11 @@
 
         function buildTikTokSearchUrl(item) {
           var q = encodeURIComponent(item.termoBusca || item.titulo || 'moda feminina');
-          return 'https://www.tiktok.com/search?q=' + q;
+          return 'https://shop.tiktok.com/search?q=' + q;
         }
 
         function buildTikTokSearchTerm(item) {
           return item.termoBusca || item.titulo || 'moda feminina';
-        }
-
-        function buildTikTokSearchTerm(item) {
-          return (item.termoBusca || item.titulo || 'moda feminina') + ' tiktok shop';
         }
 
         function buildTikTokCaption(item) {
