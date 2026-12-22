@@ -997,7 +997,7 @@
 
         function buildTikTokSearchUrl(item) {
           var q = encodeURIComponent(item.termoBusca || item.titulo || 'moda feminina');
-          return 'https://shop.tiktok.com/search?q=' + q;
+          return 'https://www.tiktok.com/search?q=' + q;
         }
 
         function buildTikTokSearchTerm(item) {
@@ -1666,7 +1666,7 @@
             if (itemTT) copyText(buildTikTokCaption(itemTT), 'Legenda + hashtags copiadas!');
           } else if (action === 'copy-tiktok-query' && id) {
             var itemQ = ITEMS.find(function (x) { return x.id === id; });
-            if (itemQ) copyText(buildTikTokSearchTerm(itemQ), 'Busca copiada p/ colar no TikTok!');
+            if (itemQ) copyText(buildTikTokSearchTerm(itemQ), 'Copiado! No TikTok, toque em Loja e cole.');
           } else if (action === 'roteiro-plat') {
             state.roteiroPlataforma = val;
             saveState();
