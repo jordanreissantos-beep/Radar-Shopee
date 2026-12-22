@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -90,12 +91,23 @@ Retorne EXCLUSIVAMENTE um JSON válido (sem markdown) no formato de lista de obj
   }}
 ]
 """
-    resp = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-    )
-    texto = resp.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-    return json.loads(texto)
+    modelos = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    ultimo_erro = None
+    for modelo in modelos:
+        for tentativa in range(1, 3):
+            try:
+                print(f"Tentando modelo {modelo} (tentativa {tentativa})...")
+                resp = client.models.generate_content(
+                    model=modelo,
+                    contents=prompt,
+                )
+                texto = resp.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+                return json.loads(texto)
+            except Exception as e:
+                ultimo_erro = e
+                print(f"Falha em {modelo} (tentativa {tentativa}): {e}")
+                time.sleep(4)
+    raise RuntimeError(f"Todos os modelos falharam. Último erro: {ultimo_erro}")
 
 
 def salvar_firestore(itens):
