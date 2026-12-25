@@ -24,44 +24,44 @@ def buscar_google_trends_br():
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             xml_data = resp.read()
-        root = ET.fromstring(xml_data)
-        for item in root.findall("./channel/item/title"):
-            if item.text:
-                termos.append(item.text.strip())
+def obter_titulos_recentes(dias=3):
+    """Consulta no Firestore os títulos já gerados nos últimos N dias para evitar repetições."""
+    try:
+        cred_dict = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+        cred = credentials.Certificate(cred_dict)
+        if not firebase_admin._apps:
+            firebase_admin.initialize_app(cred)
+        db = firestore.client()
+
+        data_limite = (agora - timedelta(days=dias)).strftime("%Y-%m-%d")
+        docs = db.collection("tendencias").where("data", ">=", data_limite).stream()
+        titulos = []
+        for doc in docs:
+            dados = doc.to_dict() or {}
+            titulo = str(dados.get("titulo", "")).strip()
+            if titulo and titulo not in titulos:
+                titulos.append(titulo)
+        print(f"{len(titulos)} títulos recentes encontrados para evitar repetição.")
+        return titulos
     except Exception as e:
-        print("Erro Google Trends:", e)
-    return termos[:30]
+        print("Aviso: não foi possível consultar títulos recentes:", e)
+        return []
 
 
-def buscar_mercadolivre_moda():
-    # MLB1430 = Roupas e Acessórios | MLB108704 = Vestidos
-    urls = [
-        "https://api.mercadolibre.com/trends/MLB/MLB1430",
-        "https://api.mercadolibre.com/trends/MLB/MLB108704",
-    ]
-    termos = []
-    for url in urls:
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                dados = json.loads(resp.read().decode("utf-8"))
-                for entry in dados[:35]:
-                    if "keyword" in entry:
-                        termos.append(entry["keyword"])
-        except Exception as e:
-            print(f"Erro Mercado Livre ({url}):", e)
-    return list(dict.fromkeys(termos))
-
-
-def gerar_curadoria_ia(trends_google, trends_ml):
+def gerar_curadoria_ia(trends_google, trends_ml, titulos_recentes=None):
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    bloco_evitar = ""
+    if titulos_recentes:
+        lista_str = "; ".join(titulos_recentes[:80])
+        bloco_evitar = f"\nEVITE REPETIR estas peças que já apareceram nos últimos dias (traga modelagens, tecidos ou propostas diferentes):\n{lista_str}\n"
+
     prompt = f"""
 Você é um especialista em vendas de moda feminina para afiliados da Shopee (foco em Shopee Vídeo 15s e Status do WhatsApp sem grupos).
 Abaixo estão os termos em alta agora no Brasil ({data_str} - lote da {periodo} / {hora_label}):
 
 Google Trends BR: {trends_google}
 Mercado Livre Moda: {trends_ml}
-
+{bloco_evitar}
 Selecione e traduza para oportunidades reais de moda feminina na Shopee (exatamente 16 itens bem variados entre as 4 categorias, priorizando o que converte melhor entre R$ 49 e R$ 120 e fugindo de notícias/famosos).
 
 ESTRATÉGIA EM PARALELO (OBRIGATÓRIO):
@@ -143,5 +143,6 @@ def salvar_firestore(itens):
 if __name__ == "__main__":
     t_google = buscar_google_trends_br()
     t_ml = buscar_mercadolivre_moda()
-    itens = gerar_curadoria_ia(t_google, t_ml)
+    recentes = obter_titulos_recentes(dias=3)
+    itens = gerar_curadoria_ia(t_google, t_ml, recentes)
     salvar_firestore(itens)
