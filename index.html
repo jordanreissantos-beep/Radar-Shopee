@@ -785,6 +785,7 @@
         ];
 
         var SORT_OPTIONS = [
+          { value: 'mais_recentes', label: 'Mais recentes (topo)' },
           { value: 'mais_procurados', label: 'Mais procurados' },
           { value: 'maior_crescimento', label: 'Maior crescimento 24h' },
           { value: 'melhor_comissao_rs', label: 'Melhor comissão (R$)' },
@@ -1167,6 +1168,16 @@
             var ca = a.categoria === state.championCategory ? 1 : 0;
             var cb = b.categoria === state.championCategory ? 1 : 0;
 
+            if (state.ordenacao === 'mais_recentes') {
+              var dataA = String(a.data || '');
+              var dataB = String(b.data || '');
+              if (dataB !== dataA) return dataB.localeCompare(dataA);
+              var pesoPeriodo = { fim_de_semana: 4, noite: 3, tarde: 2, manha: 1 };
+              var pa = pesoPeriodo[a.periodo] || 0;
+              var pb = pesoPeriodo[b.periodo] || 0;
+              if (pb !== pa) return pb - pa;
+              return (b.procuraScore + cb * 5) - (a.procuraScore + ca * 5);
+            }
             if (state.ordenacao === 'maior_crescimento') return (b.crescimento24h + cb * 15) - (a.crescimento24h + ca * 15);
             if (state.ordenacao === 'melhor_comissao_rs') return (calcComissaoRS(b) + cb * 0.6) - (calcComissaoRS(a) + ca * 0.6);
             if (state.ordenacao === 'maior_comissao_pct') return (b.comissaoPct + cb * 0.6) - (a.comissaoPct + ca * 0.6);
