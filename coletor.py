@@ -18,12 +18,49 @@ hora_label = "06:00" if periodo == "manha" else "13:00"
 
 
 def buscar_google_trends_br():
+    """Busca termos em alta no Google Trends Brasil via RSS."""
     url = "https://trends.google.com/trending/rss?geo=BR"
     termos = []
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             xml_data = resp.read()
+        root = ET.fromstring(xml_data)
+        for item in root.findall(".//item"):
+            titulo = item.find("title")
+            if titulo is not None and titulo.text:
+                termos.append(titulo.text.strip())
+        print(f"Google Trends BR: {len(termos)} termos coletados.")
+    except Exception as e:
+        print("Aviso Google Trends:", e)
+    return termos[:20]
+
+
+def buscar_mercadolivre_moda():
+    """Tenta buscar tendências da categoria Moda no Mercado Livre (com fallback seguro)."""
+    url = "https://api.mercadolibre.com/trends/MLB/MLB108704"
+    termos = []
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0",
+                "Accept": "application/json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            dados = json.loads(resp.read().decode("utf-8"))
+        if isinstance(dados, list):
+            for entry in dados:
+                keyword = str(entry.get("keyword", "")).strip()
+                if keyword:
+                    termos.append(keyword)
+        print(f"Mercado Livre Moda: {len(termos)} termos coletados.")
+    except Exception as e:
+        print(f"Erro Mercado Livre ({url}): {e}")
+    return termos[:20]
+
+
 def obter_titulos_recentes(dias=3):
     """Consulta no Firestore os títulos já gerados nos últimos N dias para evitar repetições."""
     try:
@@ -53,7 +90,10 @@ def gerar_curadoria_ia(trends_google, trends_ml, titulos_recentes=None):
     bloco_evitar = ""
     if titulos_recentes:
         lista_str = "; ".join(titulos_recentes[:80])
-        bloco_evitar = f"\nEVITE REPETIR estas peças que já apareceram nos últimos dias (traga modelagens, tecidos ou propostas diferentes):\n{lista_str}\n"
+        bloco_evitar = (
+            f"\nEVITE REPETIR estas peças que já apareceram nos últimos dias "
+            f"(traga modelagens, tecidos ou propostas diferentes):\n{lista_str}\n"
+        )
 
     prompt = f"""
 Você é um especialista em vendas de moda feminina para afiliados da Shopee (foco em Shopee Vídeo 15s e Status do WhatsApp sem grupos).
@@ -101,8 +141,17 @@ Retorne EXCLUSIVAMENTE um JSON válido (sem markdown) no formato de lista de obj
                     model=modelo,
                     contents=prompt,
                 )
-                texto = resp.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-                return json.loads(texto)
+                texto = (
+                    resp.text.strip()
+                    .removeprefix("```json")
+                    .removeprefix("```")
+                    .removesuffix("```")
+                    .strip()
+                )
+                dados = json.loads(texto)
+                if isinstance(dados, list) and len(dados) > 0:
+                    return dados
+                raise ValueError("Resposta JSON não é uma lista não vazia.")
             except Exception as e:
                 ultimo_erro = e
                 print(f"Falha em {modelo} (tentativa {tentativa}): {e}")
@@ -119,9 +168,12 @@ def salvar_firestore(itens):
 
     batch = db.batch()
     for item in itens:
-        doc_id = f"{data_str}_{periodo}_{item['id']}"
+        item_id = str(item.get("id") or item.get("titulo") or "item").strip()
+        doc_id = f"{data_str}_{periodo}_{item_id}"
         ref = db.collection("tendencias").document(doc_id)
         item["data"] = data_str
+        item["periodo"] = periodo
+        item["atualizado_em"] = f"{data_str} {hora_label}"
         item["timestamp"] = firestore.SERVER_TIMESTAMP
         batch.set(ref, item, merge=True)
     batch.commit()
